@@ -1,172 +1,295 @@
 # 🩺 React Doctor
 
-**A TypeScript CLI that diagnoses React performance issues through static code analysis and real browser profiling.**
+**A TypeScript CLI for diagnosing React performance issues through static code analysis and real browser profiling.**
 
-Most React performance tools work in isolation — ESLint catches code smells, Lighthouse measures runtime metrics, React DevTools shows re-renders — but none of them talk to each other. React Doctor correlates static code patterns with real browser profiling data, so it only flags something like a missing `React.memo()` when it's actually corroborated by measured re-render behavior — not just because the pattern exists.
+React Doctor combines **static analysis**, **runtime profiling**, and a **rule engine** to connect what is happening in your React code with what actually happens in the browser.
 
-> *Not affiliated with [react.doctor](https://www.react.doctor/) — a different, unrelated project.*
+Instead of reporting isolated warnings, React Doctor can correlate a code pattern with runtime evidence and turn it into a more actionable diagnosis.
 
-[![npm version](https://img.shields.io/npm/v/react-doctor-cli-dev.svg?style=flat-square)](https://www.npmjs.com/package/react-doctor-cli-dev)
+> **Example:** A component is missing `React.memo()` → runtime profiling shows it re-rendering repeatedly → React Doctor reports the relationship and recommends a targeted fix.
+
+> **Note:** React Doctor is not affiliated with [react.doctor](https://www.react.doctor/). They are separate, unrelated projects.
+
+[![npm version](https://img.shields.io/npm/v/react-doctor-cli-dev?style=flat-square)](https://www.npmjs.com/package/react-doctor-cli-dev)
 [![npm downloads](https://badgen.net/npm/dt/react-doctor-cli-dev)](https://www.npmjs.com/package/react-doctor-cli-dev)
-[![GitHub stars](https://img.shields.io/github/stars/softar-dev/React_Doctor?style=social)](https://github.com/softar-dev/React_Doctor)
-[![GitHub forks](https://img.shields.io/github/forks/softar-dev/React_Doctor?style=social)](https://github.com/softar-dev/React_Doctor)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](https://opensource.org/licenses/MIT)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue?style=flat-square&logo=typescript)](https://www.typescriptlang.org/)
-[![Node.js](https://img.shields.io/badge/Node.js-18+-green?style=flat-square&logo=node.js)](https://nodejs.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-22.12%2B-green?style=flat-square&logo=node.js)](https://nodejs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-blue?style=flat-square&logo=typescript)](https://www.typescriptlang.org/)
+
 ![React Doctor Demo](https://github.com/user-attachments/assets/55261f3b-85e5-497d-861d-7e1e65f2e325)
+
+---
+
+## Why React Doctor?
+
+React performance problems often require looking at multiple layers of an application.
+
+A static analyzer can identify a suspicious code pattern. A browser profiler can show that something is actually happening at runtime. But connecting those two pieces of evidence is often left to the developer.
+
+React Doctor brings them together:
+
+```text
+        React source code
+               │
+               ▼
+      ┌─────────────────┐
+      │ Static Analysis │
+      └────────┬────────┘
+               │
+       Code-level findings
+               │
+               ▼
+      ┌─────────────────┐
+      │ Runtime Profiler│
+      └────────┬────────┘
+               │
+      Browser measurements
+               │
+               ▼
+      ┌─────────────────┐
+      │   Rule Engine   │
+      └────────┬────────┘
+               │
+               ▼
+      Correlated diagnosis
+               │
+               ▼
+          Dashboard
+```
+
+This lets React Doctor move from:
+
+> "This component might have a performance problem."
+
+to:
+
+> "This component has a performance-related code pattern, and runtime profiling shows evidence that it is affecting rendering."
+
 ---
 
 ## 🚀 Quick Start
 
-```bash
-# Install globally (recommended)
-npm install -g react-doctor-cli-dev
+### 1. Install
 
-# Run a full diagnostic and open the dashboard
+```bash
+npm install -g react-doctor-cli-dev
+```
+
+### 2. Run a diagnostic
+
+```bash
 react-doctor full ./my-react-app --upload
 ```
 
-The dashboard opens automatically at `http://localhost:3000/report/{id}` — no manual setup required.
+React Doctor analyzes the project, profiles it in a real browser, combines the results, and opens the local dashboard.
+
+### 3. Or use `npx`
 
 ```bash
-# Or use npx (no installation)
-npx react-doctor-cli-dev full ./my-app --upload
+npx react-doctor-cli-dev full ./my-react-app --upload
 ```
 
-<!-- 📸 Add a dashboard screenshot or GIF here before publishing — this is the single highest-impact addition to this README. -->
-<!-- ![React Doctor dashboard](./docs/dashboard.png) -->
+No global installation required.
 
 ---
 
-## 🎯 What is React Doctor?
-
-React Doctor is your **automated performance consultant**. It combines:
-- 🔍 **Static Code Analysis** — Detects anti-patterns (missing memoization, prop drilling, large components)
-- ⚡ **Runtime Profiling** — Real browser profiling with Core Web Vitals, React render metrics, and screenshots
-- 🧠 **Smart Rule Engine** — 25 rules that combine both analysis types for actionable insights
-- 📊 **Interactive Dashboard** — Reports with trends, comparisons, and recommendations
-
-**No configuration needed.** Just run it and get instant insights.
-
----
-
-## 🔗 Important Links
-
-| Link | Purpose |
-|------|---------|
-| 🌐 [**Website & Docs**](https://react-doctor-cli.web.app) | Full documentation, guides, and tutorials |
-| 📦 [**npm Package**](https://www.npmjs.com/package/react-doctor-cli-dev) | Install from npm registry |
-| 🐙 [**GitHub Repository**](https://github.com/softar-dev/React_Doctor) | Source code and issue tracking |
-| ☕ [**Support the Project**](https://react-doctor-cli.web.app/support) | Donate or contribute |
-| 🐛 [**Report Issues**](https://github.com/softar-dev/React_Doctor/issues) | Bug reports and feature requests |
-| 💬 [**Discussions**](https://github.com/softar-dev/React_Doctor/discussions) | Ask questions and share ideas |
-
----
-
-## ✨ Core Features
+## ✨ What React Doctor Does
 
 ### 🔍 Static Code Analysis
-- **9 specialized detectors** scanning for React anti-patterns
-- Detects missing `memo`, `useCallback`, `useMemo` optimizations
-- Identifies prop drilling, inline styles, and dead code
-- Console log detection in production builds
-- Large component warnings (complexity analysis)
-- JSX/TSX parsing with Babel AST traversal
 
-### ⚡ Runtime Performance Profiling
-- **Real browser profiling** via Puppeteer (Chrome automation)
-- **Core Web Vitals**: LCP, FCP, CLS, INP, TTFB
-- React-specific metrics: commit timing, component re-renders
-- **Multi-device support**: Desktop (1280×720) & Mobile (390×844)
-- CPU throttling: 1× (normal), 4× (mobile), 6× (low-end device)
-- Network simulation: None, Slow 4G, 3G
-- **Screenshot capture** at critical load moments (visual proof)
+React Doctor parses JSX/TSX using Babel's AST tooling and looks for React-specific performance patterns.
 
-### 🧠 Intelligent Rule Engine
-- **25 built-in performance rules** combining static + runtime data
-- Cross rules fire only when a static pattern *and* its runtime evidence agree — e.g. a component missing `memo()` that's also measured re-rendering 5+ times in a real session
-- Context-aware suggestions with severity levels (critical/warning/info)
-- Affected component identification with direct file links
-- Fix recommendations with code examples
-- Automatic deduplication across routes and devices
+Current detectors:
 
-### 📊 Interactive Dashboard
-- **Performance Score** with visual ring indicator (0-100)
-- **Web Vitals Summary** — color-coded cards (green/orange/red)
-- **Route Comparison Charts** — visualize LCP, FCP, TTFB across pages
-- **Component Re-render Analysis** — see which components are re-rendering excessively
-- **Screenshot Filmstrip** — timeline of page load with timing labels
-- **Filterable Issues** — sort by severity (critical → info)
-- **Historical Tracking** — trend charts showing score changes over time
-- **Dark Theme** — easy on the eyes during long analysis sessions
+* Missing `React.memo()` on pure components
+* Missing `key` in rendered lists
+* Infinite-loop risk in `useEffect` (no dependency array plus an unconditional state update)
+* Props forwarded unchanged into child components without being used
+* Inline functions passed as props
+* Inline styles
+* Console statements
+* Large/complex components
+* Unused imports and top-level variables
 
-### 📈 Report Generation & Upload
-- Structured JSON reports saved to `.react-doctor/` directory
-- Auto-start backend server when `--upload` flag is used
-- Secure API key authentication (configurable)
-- SQLite-backed database for persistent historical tracking
-- CI/CD ready — JSON output for parsing and threshold enforcement
-
-### 🛠 Developer Experience
-- **Zero-config CLI** — no `react-doctor.config.js` needed
-- Beautiful terminal output with spinners, colors, and badges
-- Works with **any React project** (Vite, Create React App, Next.js, Remix, etc.)
-- Cross-platform support (Windows, macOS, Linux)
-- Detailed error messages with troubleshooting hints
+Static findings provide the code-level context needed by the rule engine.
 
 ---
 
-## 📊 Interactive Dashboard
+### ⚡ Runtime Performance Profiling
 
-When you run `react-doctor full ./my-app --upload`, the dashboard automatically opens at `http://localhost:3000/report/{id}`.
+React Doctor launches Chrome through Puppeteer and measures the application under controlled conditions.
 
-### Dashboard Pages:
+It collects:
 
-| Page | Content |
-|------|---------|
-| **Overview** | Performance score, Web Vitals summary, routes table, top suggestions |
-| **Web Vitals** | Detailed metrics per route/device, component re-render counts, screenshots |
-| **Code Issues** | All static analysis findings with severity filters and pagination |
-| **Suggestions** | Actionable recommendations with severity levels and fix examples |
-| **History** | Score trends, historical runs, performance changes over time |
+* **LCP** — Largest Contentful Paint
+* **FCP** — First Contentful Paint
+* **CLS** — Cumulative Layout Shift
+* **INP** — Interaction to Next Paint
+* **TTFB** — Time to First Byte
+* React commit durations
+* Component re-render counts
+* Screenshots during page loading
+* Route-level performance information
 
-### Key Features:
-- ✅ Responsive design — works on desktop and mobile
-- ✅ Dark & light themes — choose your preference
-- ✅ Interactive charts — visualize performance data with Chart.js
-- ✅ Screenshot viewer — see exactly what your users see
-- ✅ Filter & search — find issues quickly
-- ✅ Export reports — download as PDF or JSON
+You can also profile different environments using viewport, CPU, and network settings.
+
+---
+
+### 🧠 Correlation & Rule Engine
+
+The rule engine combines static and runtime evidence.
+
+React Doctor currently includes **25 rules** covering different performance scenarios.
+
+For example:
+
+```text
+Static finding
+└── ProductCard is not memoized
+          +
+Runtime evidence
+└── ProductCard re-rendered 13 times
+          ↓
+Correlated suggestion
+└── Excessive re-renders may be caused by
+    missing memoization
+```
+
+Rules can use:
+
+* Static findings
+* Runtime measurements
+* Component information
+* Route information
+* Device information
+
+Not every rule requires runtime evidence. Some findings are useful from static analysis alone, while correlation rules become more specific when runtime evidence is available.
+
+---
+
+## 📊 Dashboard
+
+Use:
+
+```bash
+react-doctor full ./my-app --upload
+```
+
+The report is uploaded to the local dashboard and opened automatically.
+
+### Dashboard includes
+
+| Section               | Purpose                                                         |
+| --------------------- | --------------------------------------------------------------- |
+| **Overview**    | Overall performance score, Web Vitals, routes, and top findings |
+| **Web Vitals**  | Runtime metrics by route and device                             |
+| **Code Issues** | Static analysis findings with severity filtering                |
+| **Suggestions** | Actionable recommendations from the rule engine                 |
+| **History**     | Previous runs and performance trends                            |
+
+The dashboard also provides:
+
+* Performance score
+* Route comparisons
+* Component re-render analysis
+* Screenshot filmstrip
+* Severity filters
+* Search and filtering
+* Historical performance tracking
+* Responsive interface
+* Dark theme
+
+---
+
+## 🧩 How the Analysis Works
+
+A full diagnostic runs through several stages:
+
+### 1. Static Analysis
+
+React Doctor scans JSX/TSX files and builds an AST-based representation of the source code.
+
+```text
+Project
+  ↓
+JSX / TSX files
+  ↓
+Babel AST
+  ↓
+Static detectors
+  ↓
+Static findings
+```
+
+### 2. Runtime Profiling
+
+The application is launched and inspected through a real browser.
+
+```text
+React application
+  ↓
+Chrome / Puppeteer
+  ↓
+Routes + browser metrics
+  ↓
+Web Vitals + React runtime data
+```
+
+### 3. Rule Engine
+
+Static findings and runtime measurements are evaluated together.
+
+```text
+Static findings ─────┐
+                     ├──► Rule Engine ───► Suggestions
+Runtime evidence ────┘
+```
+
+### 4. Report Compilation
+
+The results are merged into a structured report.
+
+```text
+Static + Runtime + Rules
+          ↓
+    Final Report
+          ↓
+   JSON / Dashboard
+```
 
 ---
 
 ## 📦 Installation
 
-### Option 1: Global Installation (Recommended)
+### Global installation
+
+Recommended when using React Doctor as a CLI:
 
 ```bash
 npm install -g react-doctor-cli-dev
+```
 
-# Verify installation
+Verify the installation:
+
+```bash
 react-doctor --version
 ```
 
-Then use it anywhere:
-```bash
-react-doctor full ./my-app --upload
-```
-
-### Option 2: npx (No Installation)
+### Using `npx`
 
 ```bash
 npx react-doctor-cli-dev full ./my-app --upload
 ```
 
-### Option 3: Local Installation (Per Project)
+### Local project installation
+
+You can also install it as a development dependency:
 
 ```bash
 npm install --save-dev react-doctor-cli-dev
 ```
+
+Then add a script:
 
 ```json
 {
@@ -176,150 +299,241 @@ npm install --save-dev react-doctor-cli-dev
 }
 ```
 
+Run:
+
 ```bash
 npm run diagnose
 ```
 
-### Requirements
-- **Node.js**: 18+ (check with `node --version`)
-- **Google Chrome**: Must be installed on your system
-- **React Project**: Must have `package.json` in the target directory
+---
+
+## ⚙️ Requirements
+
+* **Node.js:** 22.12+
+* **Google Chrome:** installed locally
+* **React project:** a project containing `package.json`
+* **Operating systems:** Windows, macOS, and Linux
+
+React Doctor uses Chrome for runtime profiling.
 
 ---
 
 ## 🎯 Usage
 
-### Full Diagnostic (Recommended)
+### Full diagnostic
 
-The `full` command runs static analysis + runtime profiling + rule engine in one go.
+The `full` command runs the complete analysis pipeline.
 
 ```bash
-# Desktop only (default)
 react-doctor full ./my-react-app
+```
 
-# Mobile viewport
-react-doctor full ./my-react-app --mobile
+With dashboard:
 
-# Both desktop + mobile
-react-doctor full ./my-react-app --desktop --mobile
-
-# Simulate slow Android device (4x CPU throttling + Slow 4G)
-react-doctor full ./my-react-app --cpu 4 --throttle slow4g
-
-# Run + upload + open dashboard automatically
+```bash
 react-doctor full ./my-react-app --upload
-
-# All flags combined (comprehensive analysis)
-react-doctor full ./my-react-app --desktop --mobile --cpu 4 --throttle slow4g --upload
 ```
 
-### Static Analysis Only (Fast, No Browser)
+Desktop and mobile:
 
 ```bash
-# Quick static analysis (10-30 seconds)
-react-doctor analyze ./my-react-app
-
-# Include runtime profiling + rules (not just static)
-react-doctor analyze ./my-react-app --full
+react-doctor full ./my-react-app --desktop --mobile
 ```
 
-### Runtime Profiling Only
+CPU and network simulation:
 
 ```bash
-# Profile just the runtime (skip static analysis)
-react-doctor profile ./my-react-app
-
-# Mobile + slow network simulation
-react-doctor profile ./my-react-app --mobile --throttle 3g
+react-doctor full ./my-react-app \
+  --cpu 4 \
+  --throttle slow4g
 ```
 
-### Open Dashboard
+Full example:
 
 ```bash
-# Open the dashboard (auto-starts backend if needed)
-react-doctor dashboard
-
-# Use a custom port
-react-doctor dashboard --port 4000
-```
-
-### Get Help
-
-```bash
-# Show all available commands
-react-doctor --help
-
-# Show help for a specific command
-react-doctor full --help
-react-doctor analyze --help
+react-doctor full ./my-react-app \
+  --desktop \
+  --mobile \
+  --cpu 4 \
+  --throttle slow4g \
+  --upload
 ```
 
 ---
 
-## ⚙️ Options Reference
+### Static analysis
 
-### `full` Command — Complete Diagnostic
+Run only the source-code analysis:
 
-| Flag | Type | Description | Default |
-|------|------|-------------|---------|
-| `[projectPath]` | string | Path to your React project | `process.cwd()` |
-| `--desktop` | boolean | Profile on desktop viewport (1280×720) | `true` (if no device flag) |
-| `--mobile` | boolean | Profile on mobile viewport (390×844) | `false` |
-| `--cpu <rate>` | 1, 4, 6 | CPU throttle: `1` (normal), `4` (mobile), `6` (low-end) | `1` |
-| `--throttle <preset>` | string | Network: `none`, `slow4g`, `3g` | `none` |
-| `--upload` | boolean | Upload report + open dashboard | `false` |
-| `--api-url <url>` | string | Custom backend API URL | `http://localhost:3000` |
-| `--api-key <key>` | string | API key for backend authentication | default key |
-| `--no-banner` | boolean | Skip the startup banner | `false` |
+```bash
+react-doctor analyze ./my-react-app
+```
 
-### `analyze` Command — Static Analysis Only
+This is useful when you want fast feedback without launching the browser profiler.
 
-| Flag | Type | Description | Default |
-|------|------|-------------|---------|
-| `[projectPath]` | string | Path to your React project | `process.cwd()` |
-| `--full` | boolean | Include runtime + rules in analysis | `false` |
+---
 
-### `profile` Command — Runtime Profiling
+### Runtime profiling
 
-| Flag | Type | Description | Default |
-|------|------|-------------|---------|
-| `[projectPath]` | string | Path to your React project | `process.cwd()` |
-| `--desktop` | boolean | Profile on desktop | `true` |
-| `--mobile` | boolean | Profile on mobile | `false` |
-| `--cpu <rate>` | 1, 4, 6 | CPU throttling | `1` |
-| `--throttle <preset>` | string | Network simulation | `none` |
+Run the browser profiling stage independently:
 
-### `dashboard` Command — View Results
+```bash
+react-doctor profile ./my-react-app
+```
 
-| Flag | Type | Description | Default |
-|------|------|-------------|---------|
-| `--port <port>` | number | Port for the dashboard | `3000` |
+Mobile profiling:
+
+```bash
+react-doctor profile ./my-react-app --mobile
+```
+
+Network simulation:
+
+```bash
+react-doctor profile ./my-react-app \
+  --mobile \
+  --throttle 3g
+```
+
+---
+
+### Dashboard
+
+Open the local dashboard:
+
+```bash
+react-doctor dashboard
+```
+
+Use a different port:
+
+```bash
+react-doctor dashboard --port 4000
+```
+
+---
+
+### Help
+
+```bash
+react-doctor --help
+```
+
+Command-specific help:
+
+```bash
+react-doctor full --help
+react-doctor analyze --help
+react-doctor profile --help
+react-doctor dashboard --help
+```
+
+---
+
+## 🖥️ CLI Options
+
+### `full`
+
+| Option                  | Description                                        | Default                             |
+| ----------------------- | -------------------------------------------------- | ----------------------------------- |
+| `[projectPath]`       | React project path                                 | Current directory                   |
+| `--desktop`           | Profile desktop viewport (1280×720)               | Enabled when no device is specified |
+| `--mobile`            | Profile mobile viewport (390×844)                 | Disabled                            |
+| `--cpu <rate>`        | CPU throttling:`1`, `4`, or `6`              | `1`                               |
+| `--throttle <preset>` | Network simulation:`none`, `slow4g`, or `3g` | `none`                            |
+| `--upload`            | Upload the report and open dashboard               | `false`                           |
+| `--api-url <url>`     | Backend API URL                                    | `http://127.0.0.1:3000`           |
+| `--api-key <key>`     | API key for backend authentication                 | Built-in default key                |
+| `--no-banner`         | Disable startup banner                             | `false`                           |
+
+### `analyze`
+
+| Option            | Description                            | Default           |
+| ----------------- | -------------------------------------- | ----------------- |
+| `[projectPath]` | React project path                     | Current directory |
+| `--full`        | Include the extended analysis pipeline | `false`         |
+
+### `profile`
+
+| Option                  | Description          | Default           |
+| ----------------------- | -------------------- | ----------------- |
+| `[projectPath]`       | React project path   | Current directory |
+| `--desktop`           | Use desktop viewport | `true`          |
+| `--mobile`            | Use mobile viewport  | `false`         |
+| `--cpu <rate>`        | CPU throttling       | `1`             |
+| `--throttle <preset>` | Network simulation   | `none`          |
+
+### `dashboard`
+
+| Option            | Description    | Default  |
+| ----------------- | -------------- | -------- |
+| `--port <port>` | Dashboard port | `3000` |
+
+For the complete and most up-to-date option list, use:
+
+```bash
+react-doctor <command> --help
+```
 
 ---
 
 ## 🔐 Backend Authentication
 
-### Via CLI Flag
+When using `--upload`, reports are sent to the local React Doctor backend, which the CLI starts automatically when it is not already running.
+
+### API key via CLI
 
 ```bash
-react-doctor full ./app --upload --api-key my-secret-key
+react-doctor full ./app \
+  --upload \
+  --api-key my-secret-key
 ```
 
-### Via Environment Variable
+### API key via environment variable
+
+Linux/macOS:
 
 ```bash
 export REACT_DOCTOR_API_KEY=my-secret-key
 react-doctor full ./app --upload
 ```
 
-### Security Note
-⚠️ Change the default API key in production environments before deploying to shared or public servers.
+Windows PowerShell:
+
+```powershell
+$env:REACT_DOCTOR_API_KEY="my-secret-key"
+react-doctor full ./app --upload
+```
+
+> **Security:** The backend listens on `127.0.0.1` only and accepts browser requests only from its own origin. Setting `HOST=0.0.0.0` exposes it to your network, so only do that if you understand the consequences. The API key protects **uploads** only: while the backend is running, reports can be viewed by other local users or processes without a key. Do not leave the backend running on a shared machine.
 
 ---
 
-## 🧪 Example Output
+## 📄 Reports
 
+React Doctor generates structured reports locally.
+
+Typical output:
+
+```text
+.react-doctor/
+├── staticreport.json
+├── runtimereport.json
+├── suggestions.json
+└── finalreport.json
 ```
+
+`finalreport.json` contains the compiled analysis results and can be used for further processing or integration with other tooling.
+
+When `--upload` is used, the report is also made available through the local dashboard.
+
+---
+
+## 🧪 Example
+
+A simplified example of a full diagnostic:
+
+```text
   ┌─────────────────────────────────┐
   │       🩺  React Doctor          │
   │   React Performance Analyzer    │
@@ -333,70 +547,115 @@ react-doctor full ./app --upload
 
   ── Step 1 / 4 — Static Analysis ─────
   ✔ Static analysis complete — 42 files scanned
-    ●  Files analyzed     42
-    ●  Total issues       18
-    ●  Critical           2
-    ●  Warnings           5
-    ●  Info               11
-    ●  Health grade       B
+    ● Files analyzed     42
+    ● Total issues       18
+    ● Critical           2
+    ● Warnings           5
+    ● Info               11
 
   ── Step 2 / 4 — Runtime Profiler ────
-  ✔ Profiling complete — 6 route/device combination(s)
+  ✔ Profiling complete
     / [desktop]  Score: 94/100
     / [mobile]   Score: 87/100
 
   ── Step 3 / 4 — Rule Engine ─────────
-  ✔ Rule Engine complete — 14 suggestion(s) generated
-    ❌  Unmemoized component is re-rendering excessively [ProductCard]
-    ⚠️   React commits are exceeding 16ms budget
+  ✔ Rule Engine complete — 14 suggestions
+    ❌ Unmemoized component is re-rendering excessively
+       [ProductCard]
+    ⚠️ React commits are exceeding 16ms budget
 
   ── Step 4 / 4 — Report Compiler ─────
   ✔ Final report compiled
-    ●  Overall score      91/100
-    ●  Report saved       ./.react-doctor/finalreport.json
+    ● Overall score 91/100
+    ● Report saved ./.react-doctor/finalreport.json
 
-  ── Uploading to Backend ─────────────
+  ── Dashboard ─────────────────────────
   ✔ Backend started successfully
-  ✔ Report uploaded successfully (2 screenshots)
-    Opening dashboard  http://localhost:3000/report/1
+  ✔ Report uploaded successfully
+    Opening dashboard http://127.0.0.1:3000/report/1
 
-  ✅  Full diagnostic finished.
+  ✅ Full diagnostic finished.
 ```
 
 ---
 
-## 📁 Project Structure
+## 🏗️ Architecture
 
+React Doctor is organized as a pipeline:
+
+```text
+┌──────────────────┐
+│   React Project  │
+└────────┬─────────┘
+         │
+         ▼
+┌──────────────────┐
+│   File Scanner   │
+└────────┬─────────┘
+         │
+         ▼
+┌──────────────────┐
+│ Static Analyzer  │◄──── Babel AST
+└────────┬─────────┘
+         │
+         ├──────────────────────┐
+         │                      │
+         ▼                      ▼
+┌──────────────────┐   ┌──────────────────┐
+│ Runtime Profiler │   │ Static Findings  │
+│ Puppeteer/Chrome │   │                  │
+└────────┬─────────┘   └────────┬─────────┘
+         │                      │
+         └──────────┬───────────┘
+                    ▼
+          ┌──────────────────┐
+          │   Rule Engine    │
+          │   25 rules       │
+          └────────┬─────────┘
+                   ▼
+          ┌──────────────────┐
+          │ Report Compiler  │
+          └────────┬─────────┘
+                   ▼
+          ┌──────────────────┐
+          │ JSON + Dashboard │
+          └──────────────────┘
 ```
+
+### Repository structure
+
+```text
 React_Doctor/
-├── cli/                              # Command-line interface
+├── cli/                       # Command-line interface
 │   ├── src/
 │   │   ├── commands/
-│   │   │   ├── full.ts              # Full diagnostic command
-│   │   │   ├── analyze.ts           # Static analysis only
-│   │   │   ├── profile.ts           # Runtime profiling only
-│   │   │   └── dashboard.ts         # Dashboard viewer
-│   │   ├── ui.ts                    # Terminal UI helpers (spinners, colors)
-│   │   ├── uploader.ts              # Upload + browser-open logic
-│   │   └── index.ts                 # CLI entry point
+│   │   │   ├── full.ts
+│   │   │   ├── analyze.ts
+│   │   │   ├── profile.ts
+│   │   │   ├── dashboard.ts
+│   │   │   └── install.ts
+│   │   ├── ui.ts
+│   │   └── index.ts
 │   └── package.json
 │
-├── backend/                          # Express API + SQLite
+├── backend/                   # Express API + SQLite
 │   ├── src/
-│   │   ├── routes/reports.ts        # Upload & query endpoints
-│   │   ├── middleware/auth.ts       # API key validation
-│   │   ├── db.ts                    # SQLite database setup
-│   │   └── index.ts                 # Server entry + dashboard serving
-│   ├── public/                       # Built dashboard (served statically)
+│   │   ├── routes/
+│   │   ├── middleware/
+│   │   ├── db.ts
+│   │   └── index.ts
+│   ├── public/                # Built dashboard served by the backend
 │   └── package.json
 │
-├── core/                             # Analysis engines
-│   ├── static-ana/                  # Babel-based AST scanner (9 detectors)
-│   ├── runtime/                     # Puppeteer profiler + Web Vitals
-│   ├── rule-engine/                 # 25-rule suggestion engine
-│   └── report-compiler/             # Final report merger
+├── dashboard/                 # Dashboard source (Vite)
 │
-├── shared/                           # TypeScript types & schemas
+├── core/                      # Analysis engines
+│   ├── static-ana/
+│   ├── runtime/
+│   ├── rule-engine/
+│   └── report-compiler/
+│
+├── shared/                    # Shared types and schemas
 ├── package.json
 ├── tsconfig.json
 ├── README.md
@@ -405,167 +664,171 @@ React_Doctor/
 
 ---
 
-## 🛠 Development
+## 🛠️ Development
 
-### Setup
+### Clone the repository
 
 ```bash
 git clone https://github.com/softar-dev/React_Doctor.git
 cd React_Doctor
+```
+
+### Install dependencies
+
+```bash
 npm install
+```
+
+### Build
+
+```bash
 npm run build
 ```
 
-### Build & Development Scripts
+### Available development scripts
 
-| Command | Description |
-|---------|-------------|
-| `npm run build` | Build CLI + backend |
-| `npm run build:cli` | Build CLI only |
-| `npm run build:backend` | Build backend only |
-| `npm run dev:backend` | Run backend with nodemon (hot reload) |
-| `npm run test` | Run test suite (if available) |
+| Command                     | Description                       |
+| --------------------------- | --------------------------------- |
+| `npm run build`           | Build the CLI and the dashboard   |
+| `npm run build:cli`       | Build the CLI                     |
+| `npm run build:dashboard` | Build the dashboard               |
 
-### Testing the Upload Flow Locally
+The backend runs directly from `backend/src` through ts-node, so it has no separate build step.
+
+### Test the upload flow
+
+`--upload` starts the local backend automatically. To run the backend yourself during development:
+
+Terminal 1:
 
 ```bash
-# Terminal 1: Start backend
-cd backend && npm run dev
+cd backend
+npm run dev
+```
 
-# Terminal 2: Test CLI with upload
-react-doctor full ./my-app --upload --api-key react-doctor-secret-key-change-this
+To use a custom key, set `API_KEY` before starting it. Linux/macOS:
+
+```bash
+API_KEY=my-dev-key npm run dev
+```
+
+Windows PowerShell:
+
+```powershell
+$env:API_KEY="my-dev-key"
+npm run dev
+```
+
+Terminal 2:
+
+```bash
+react-doctor full ./my-app \
+  --upload \
+  --api-key my-dev-key
 ```
 
 ---
 
 ## 🤝 Contributing
 
-We welcome contributions! Here's how to get started:
+Contributions are welcome.
 
-### 1. Fork the Repository
-Click the "Fork" button on GitHub to create your own copy.
+Before opening a pull request:
 
-### 2. Clone Your Fork
+1. Fork the repository.
+2. Create a feature or fix branch.
+3. Make your changes.
+4. Test the affected functionality.
+5. Update documentation when necessary.
+6. Open a pull request with a clear description.
+
+Example branch names:
+
 ```bash
-git clone https://github.com/YOUR-USERNAME/React_Doctor.git
-cd React_Doctor
+git checkout -b feat/custom-rule
+git checkout -b fix/runtime-profile
+git checkout -b docs/update-installation
 ```
 
-### 3. Create a Branch
-```bash
-git checkout -b feat/your-feature-name
-# or
-git checkout -b fix/issue-description
+### Commit messages
+
+Use Conventional Commits where possible:
+
+```text
+feat: add new performance detector
+fix: resolve runtime profiling issue
+docs: update CLI reference
+refactor: simplify rule evaluation
 ```
 
-### 4. Make Your Changes
-- Follow the existing code style
-- Add tests for new features
-- Update documentation if needed
+### Reporting bugs
 
-### 5. Commit with Conventional Commits
-```bash
-git commit -m "feat: add new performance detector"
-git commit -m "fix: resolve dashboard crash on mobile"
-git commit -m "docs: add troubleshooting section"
-```
+[Open an issue](https://github.com/softar-dev/React_Doctor/issues) and include:
 
-### 6. Push & Create a Pull Request
-```bash
-git push origin feat/your-feature-name
-```
+* Node.js version
+* Operating system
+* React version
+* React Doctor version
+* Command used
+* Steps to reproduce
+* Expected behavior
+* Actual behavior
+* Relevant logs or report output
 
-Then open a Pull Request on GitHub with:
-- Clear description of changes
-- Link to related issue (if any)
-- Screenshots (for UI changes)
-
-### Reporting Bugs
-[Open an issue](https://github.com/softar-dev/React_Doctor/issues) with:
-- Node.js version (`node --version`)
-- Operating system
-- React version
-- Steps to reproduce
-- Expected vs. actual behavior
-
-### Questions?
-[Start a discussion](https://github.com/softar-dev/React_Doctor/discussions) on GitHub — no question is too small!
+For feature ideas and broader discussions, use [GitHub Discussions](https://github.com/softar-dev/React_Doctor/discussions).
 
 ---
 
-## ☕ Support & Sponsorship
+## 🗺️ Roadmap
 
-React Doctor is **completely free and open source**. If it's saved you time or improved your app's performance:
+Potential future improvements include:
 
-- ⭐ **Star the repo** — Helps other developers discover it
-- 🐛 **Report bugs & suggest features** — Your feedback drives development
-- 💬 **Spread the word** — Share with your team or on social media
-- ☕ **[Support the project](https://react-doctor-cli.web.app/support)** — Bitcoin donations welcome
+* [ ] Next.js App Router support
+* [ ] Custom rule creation
+* [ ] GitHub Actions integration
+* [ ] Performance budgets and thresholds
+* [ ] Automated pull request comments
+* [ ] CI performance regression detection
+* [ ] Additional framework support
+
+Roadmap items are subject to change as the project evolves.
+
+Have an idea? Open a [GitHub Discussion](https://github.com/softar-dev/React_Doctor/discussions).
+
+---
+
+## 🔗 Links
+
+* **Documentation:** https://react-doctor-cli.web.app
+* **npm:** https://www.npmjs.com/package/react-doctor-cli-dev
+* **GitHub:** https://github.com/softar-dev/React_Doctor
+* **Issues:** https://github.com/softar-dev/React_Doctor/issues
+* **Discussions:** https://github.com/softar-dev/React_Doctor/discussions
+* **Support:** https://react-doctor-cli.web.app/support
+
+---
+
+## 🙏 Built With
+
+React Doctor is built with:
+
+* [TypeScript](https://www.typescriptlang.org/)
+* [Babel](https://babeljs.io/)
+* [Puppeteer](https://pptr.dev/)
+* [Express](https://expressjs.com/)
+* [SQLite](https://www.sqlite.org/)
+* [Chart.js](https://www.chartjs.org/)
+* [Web Vitals](https://github.com/GoogleChrome/web-vitals)
+* [Commander](https://github.com/tj/commander.js)
 
 ---
 
 ## 📄 License
 
-Distributed under the **MIT License**. See [`LICENSE`](LICENSE) for more information.
+React Doctor is released under the [MIT License](LICENSE).
 
 ---
 
-## 🙏 Acknowledgments
-
-Built with ❤️ using:
-
-- [**Puppeteer**](https://pptr.dev/) — Headless browser automation
-- [**Babel**](https://babeljs.io/) — JavaScript parser & AST
-- [**Express**](https://expressjs.com/) — Web framework
-- [**better-sqlite3**](https://github.com/WiseLibs/better-sqlite3) — Database
-- [**Chart.js**](https://www.chartjs.org/) — Data visualization
-- [**React**](https://react.dev/) — UI framework
-
----
-
-## 📊 Quick Reference
-
-```bash
-# Install
-npm install -g react-doctor-cli-dev
-
-# Full diagnostic with dashboard
-react-doctor full ./my-app --upload
-
-# Multi-device + slow network
-react-doctor full ./my-app --desktop --mobile --cpu 4 --throttle slow4g
-
-# Static analysis only (fast)
-react-doctor analyze ./my-app
-
-# Runtime profiling only
-react-doctor profile ./my-app --mobile --throttle slow4g
-
-# Open dashboard
-react-doctor dashboard
-
-# Get help
-react-doctor --help
-```
-
----
-
-## 🚀 Roadmap
-
-Features under consideration:
-
-- [ ] Next.js App Router support
-- [ ] Vue.js support
-- [ ] Custom rule creation
-- [ ] GitHub Actions integration
-- [ ] Slack notifications
-- [ ] Performance budgets & thresholds
-- [ ] Automated PR comments with suggestions
-
-[Vote on features](https://github.com/softar-dev/React_Doctor/discussions) you'd like to see!
-
----
-
-*Made with ❤️ · Helping React developers build faster, cleaner, smarter apps.*
-
-**[⬆ Back to top](#-react-doctor)**
+<p align="center">
+  Made with ❤️ for React developers
+</p>

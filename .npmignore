@@ -1,7 +1,12 @@
-# ── Ignore ALL node_modules ────────────────────────────────────
+# Ignore all node_modules
 node_modules/
 cli/node_modules/
 backend/node_modules/
 frontend/node_modules/
 core/node_modules/
 **/node_modules/
+image/README
+backend/dist/
+**/.env
+*.db
+backend/data/

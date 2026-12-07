@@ -43,7 +43,7 @@ function registerFullCommand(program) {
         .option("--cpu <rate>", "CPU throttle rate for profiler: 1 (real speed) | 4 (Lighthouse mobile) | 6 (low-end)", (v) => parseInt(v), 1)
         .option("--throttle <preset>", "Network throttle: none | slow4g | 3g  (only meaningful against deployed URLs)", "none")
         .option("--upload", "Upload the final report to the React Doctor backend API", false)
-        .option("--api-url <url>", "Backend API URL to upload to", "http://localhost:3000")
+        .option("--api-url <url>", "Backend API URL to upload to", "http://127.0.0.1:3000")
         .option("--api-key <key>", "API key for backend authentication (overrides REACT_DOCTOR_API_KEY env var)", process.env.REACT_DOCTOR_API_KEY || "react-doctor-secret-key-change-this")
         .option("--no-banner", "Skip the banner")
         .action(async (projectPath, options) => {
@@ -238,7 +238,7 @@ async function runFullCommand(projectPath, options = {}) {
         (0, ui_1.printSection)("Uploading to Backend");
         const uploadSpin = (0, ui_1.spinner)(`Connecting to ${options.apiUrl}...`);
         try {
-            const apiUrl = options.apiUrl ?? "http://localhost:3000";
+            const apiUrl = options.apiUrl ?? "http://127.0.0.1:3000";
             // 1. Check if backend is already running
             try {
                 await axios_1.default.get(`${apiUrl}/health`, { timeout: 2000 });
@@ -248,21 +248,17 @@ async function runFullCommand(projectPath, options = {}) {
                 // 2. If not running, start it automatically
                 const projectRoot = path_1.default.resolve(__dirname, "..", "..", "..");
                 const backendRoot = path_1.default.resolve(projectRoot, "backend");
-                const backendDist = path_1.default.join(backendRoot, "dist", "index.js");
                 const backendSrc = path_1.default.join(backendRoot, "src", "index.ts");
-                let command;
-                let args;
-                if (fs_1.default.existsSync(backendDist)) {
-                    command = "node";
-                    args = [backendDist];
-                }
-                else if (fs_1.default.existsSync(backendSrc)) {
-                    command = "npx";
-                    args = ["ts-node", backendSrc];
-                }
-                else {
+                if (!fs_1.default.existsSync(backendSrc)) {
                     throw new Error(`Cannot find backend at: ${backendRoot}. Ensure 'backend' folder exists next to 'cli'.`);
                 }
+                // Run the TypeScript backend through ts-node's JS entry point with the
+                // current Node binary. Not "npx": on Windows that is npx.cmd, which
+                // cannot be spawned without a shell (and a shell breaks on paths
+                // containing spaces). No compiled dist/ either: it can silently go stale.
+                const tsNodeBin = require.resolve("ts-node/dist/bin.js");
+                const command = process.execPath;
+                const args = [tsNodeBin, "--transpile-only", backendSrc];
                 uploadSpin.text =
                     "Backend not found. Starting local server automatically...";
                 const port = new URL(apiUrl).port || "3000";

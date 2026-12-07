@@ -2,3 +2,7 @@ node_modules/
 build/
 .react-doctor/
 core/reports/
+backend/dist/
+.env
+**/.env
+*.db

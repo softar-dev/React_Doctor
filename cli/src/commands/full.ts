@@ -84,7 +84,7 @@ export function registerFullCommand(program: Command): void {
     .option(
       "--api-url <url>",
       "Backend API URL to upload to",
-      "http://localhost:3000",
+      "http://127.0.0.1:3000",
     )
     .option(
       "--api-key <key>",
@@ -432,7 +432,7 @@ export async function runFullCommand(
     const uploadSpin = spinner(`Connecting to ${options.apiUrl}...`);
 
     try {
-      const apiUrl = options.apiUrl ?? "http://localhost:3000";
+      const apiUrl = options.apiUrl ?? "http://127.0.0.1:3000";
 
       // 1. Check if backend is already running
       try {
@@ -442,23 +442,21 @@ export async function runFullCommand(
         // 2. If not running, start it automatically
         const projectRoot = path.resolve(__dirname, "..", "..", "..");
         const backendRoot = path.resolve(projectRoot, "backend");
-        const backendDist = path.join(backendRoot, "dist", "index.js");
         const backendSrc = path.join(backendRoot, "src", "index.ts");
 
-        let command: string;
-        let args: string[];
-
-        if (fs.existsSync(backendDist)) {
-          command = "node";
-          args = [backendDist];
-        } else if (fs.existsSync(backendSrc)) {
-          command = "npx";
-          args = ["ts-node", backendSrc];
-        } else {
+        if (!fs.existsSync(backendSrc)) {
           throw new Error(
             `Cannot find backend at: ${backendRoot}. Ensure 'backend' folder exists next to 'cli'.`,
           );
         }
+
+        // Run the TypeScript backend through ts-node's JS entry point with the
+        // current Node binary. Not "npx": on Windows that is npx.cmd, which
+        // cannot be spawned without a shell (and a shell breaks on paths
+        // containing spaces). No compiled dist/ either: it can silently go stale.
+        const tsNodeBin = require.resolve("ts-node/dist/bin.js");
+        const command = process.execPath;
+        const args = [tsNodeBin, "--transpile-only", backendSrc];
 
         uploadSpin.text =
           "Backend not found. Starting local server automatically...";

@@ -6,12 +6,14 @@ import path from 'path';
 import fs from 'fs';
 import reportRoutes from './routes/reports';
 import db from './db';
+import { resolveHost, isLoopbackHost, buildAllowedOrigins, isOriginAllowed } from './network';
 
 // Load .env from the backend folder, not from cwd
 dotenv.config({ path: path.join(__dirname, '..', '.env') });
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const HOST = resolveHost(process.env.HOST);
 const API_KEY = process.env.API_KEY || "react-doctor-secret-key-change-this";
 
 // Make API_KEY available globally so auth middleware can use it
@@ -19,7 +21,13 @@ process.env.API_KEY = API_KEY;
 
 // ── Security headers ────────────────────────────────────────────
 app.use(helmet({ contentSecurityPolicy: false }));
-app.use(cors());
+// The dashboard is served by this backend (same origin), so no other website
+// needs cross-origin access. Requests without an Origin header (the CLI,
+// curl) are unaffected; browsers on other sites are refused.
+const allowedOrigins = buildAllowedOrigins(PORT, process.env.CORS_ORIGINS);
+app.use(cors({
+  origin: (origin, callback) => callback(null, isOriginAllowed(origin, allowedOrigins)),
+}));
 app.use(express.json({ limit: '50mb' }));
 
 // ── API routes ───────────────────────────────────────────────────
@@ -127,11 +135,14 @@ app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
 });
 
 // ── Start ─────────────────────────────────────────────────────────
-app.listen(PORT, () => {
-  console.log(`🩺 React Doctor backend running on http://localhost:${PORT}`);
+app.listen(Number(PORT), HOST, () => {
+  console.log(`🩺 React Doctor backend running on http://${HOST}:${PORT}`);
+  if (!isLoopbackHost(HOST)) {
+    console.warn(`⚠️  Listening on ${HOST}: other machines on your network can reach this backend.`);
+  }
   console.log(`📁 Public directory: ${publicDir}`);
   console.log(`📄 index.html path: ${indexPath}`);
-  console.log(`📊 Dashboard available at: http://localhost:${PORT}`);
+  console.log(`📊 Dashboard available at: http://${isLoopbackHost(HOST) ? HOST : 'localhost'}:${PORT}`);
 });
 
 export default app;

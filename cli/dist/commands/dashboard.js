@@ -9,7 +9,7 @@
 // WHAT IT DOES:
 //   1. Checks if the backend is already running on the port
 //   2. If not — starts it automatically (same logic as --upload)
-//   3. Opens http://localhost:PORT in the default browser
+//   3. Opens http://127.0.0.1:PORT in the default browser
 //
 // This command is the natural companion to --upload.
 // Workflow:
@@ -41,7 +41,7 @@ function registerDashboardCommand(program) {
         if (!options.noBanner)
             (0, ui_1.printBanner)();
         const port = options.port;
-        const apiUrl = `http://localhost:${port}`;
+        const apiUrl = `http://127.0.0.1:${port}`;
         (0, ui_1.printSection)("Dashboard");
         (0, ui_1.printInfo)("Backend URL", apiUrl);
         console.log();
@@ -62,24 +62,18 @@ function registerDashboardCommand(program) {
                 // Locate backend folder (sibling of cli/)
                 const projectRoot = path_1.default.resolve(__dirname, "..", "..", "..");
                 const backendRoot = path_1.default.resolve(projectRoot, "backend");
-                const backendDist = path_1.default.join(backendRoot, "dist", "index.js");
                 const backendSrc = path_1.default.join(backendRoot, "src", "index.ts");
-                let command;
-                let args;
-                if (fs_1.default.existsSync(backendDist)) {
-                    command = "node";
-                    args = [backendDist];
-                }
-                else if (fs_1.default.existsSync(backendSrc)) {
-                    command = "npx";
-                    args = ["ts-node", backendSrc];
-                }
-                else {
+                if (!fs_1.default.existsSync(backendSrc)) {
                     spin.fail(chalk_1.default.red("Backend not found"));
                     (0, ui_1.printFail)(`Could not find backend at: ${backendRoot}\n\n` +
                         `  Make sure the 'backend/' folder exists next to 'cli/'.`);
                     process.exit(1);
                 }
+                // Same launch method as full.ts: ts-node's JS entry point via the
+                // current Node binary (no npx / shell, which fail on Windows).
+                const tsNodeBin = require.resolve("ts-node/dist/bin.js");
+                const command = process.execPath;
+                const args = [tsNodeBin, "--transpile-only", backendSrc];
                 // Create data dir inside npm global cache for the backend DB
                 const dataDir = path_1.default.join(backendRoot, "data");
                 fs_1.default.mkdirSync(dataDir, { recursive: true });
